@@ -174,7 +174,7 @@ The prompt leaves several things open, so these are the readings I chose.
 ## What I'd change or add with more time
 
 - **Add:** revision history with restore (builds on the `version` field); a GIN expression index and ranking for search; token expiry, rotation and logout; rate limiting on `/login` and `/register`.
-- **Add:** remove members and change roles, and guard against removing a team's last admin; per-note visibility (private vs team); `PATCH` for partial updates.
+- **Add:** remove members and change roles, and guard against removing a team's last admin; per-note visibility (private vs team); `PATCH` for partial updates; tag normalization (lowercase and dedupe, so `Work` and `work` aren't separate tags).
 - **Change:** `If-Match`/ETag instead of a body `version`; a public UUID `public_id` for unguessable URLs (scoping already blocks access, so this is defense in depth); cursor pagination; a production Docker image (the current one includes dev dependencies and runs with `--reload`).
 - **Stop or avoid:** open self-registration if this were not a demo; the insecure `DEBUG` and `SECRET_KEY` defaults in settings.
 - **Testing:** concurrent-write tests that actually race two requests, and tests against search ranking.
