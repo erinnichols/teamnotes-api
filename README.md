@@ -171,12 +171,13 @@ The prompt leaves several things open, so these are the readings I chose.
 - **Auth: gaps.** No expiry or rotation, no logout endpoint, and `/register` is open to anyone.
 - **Search: Postgres full-text via `SearchVector`.** It's a good reason to use Postgres, and it handles stemming and `websearch` syntax. I compute it at query time instead of storing a column, to avoid keeping it in sync. The tradeoff is no ranking and no index yet.
 - **Tags: `ArrayField` with a GIN index.** Simple, no join, and indexed for containment filters. I rejected a separate `Tag` model, which would be needed for per-tag metadata or renaming a tag everywhere.
+- **Tags: normalized on write.** Tags are stripped, lowercased and deduplicated, so `Work` and `work` are one tag. The `?tag=` filter is lowercased the same way. Notes saved before this was added aren't migrated.
 - **Pagination:** limit/offset via Ninja. This is fine at this scale; cursor pagination would be better for large or fast-changing lists.
 
 ## What I'd change or add with more time
 
 - **Add:** revision history with restore (builds on the `version` field); a GIN expression index and ranking for search; token expiry, rotation and logout; rate limiting on `/login` and `/register`.
-- **Add:** remove members and change roles, and guard against removing a team's last admin; per-note visibility (private vs team); `PATCH` for partial updates; tag normalization (lowercase and dedupe, so `Work` and `work` aren't separate tags).
+- **Add:** remove members and change roles, and guard against removing a team's last admin; per-note visibility (private vs team); `PATCH` for partial updates.
 - **Change:** `If-Match`/ETag instead of a body `version`; a public UUID `public_id` for unguessable URLs (scoping already blocks access, so this is defense in depth); cursor pagination; a production Docker image (the current one includes dev dependencies and runs with `--reload`).
 - **Stop or avoid:** open self-registration if this were not a demo; the insecure `DEBUG` and `SECRET_KEY` defaults in settings.
 - **Testing:** concurrent-write tests that actually race two requests, and tests against search ranking.

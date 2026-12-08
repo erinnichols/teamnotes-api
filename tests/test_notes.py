@@ -97,6 +97,13 @@ def test_tags_are_stripped_and_blank_tags_rejected(client, team):
     assert [n['id'] for n in res.json()['items']] == [note['id']]
 
 
+def test_tags_are_lowercased_and_deduped(client, team):
+    note = make_note(client, team, tags=['Work', 'work', ' WORK ', 'Home'])
+    assert note['tags'] == ['work', 'home']
+    res = client.get(f"/api/teams/{team['id']}/notes?tag=Work", headers=team['erin'])
+    assert [n['id'] for n in res.json()['items']] == [note['id']]
+
+
 def test_list_rejects_limit_over_max(client, team):
     res = client.get(f"/api/teams/{team['id']}/notes?limit=101", headers=team['erin'])
     assert res.status_code == 422

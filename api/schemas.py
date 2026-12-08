@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated, Literal
 
 from ninja import Field, Schema
-from pydantic import StringConstraints
+from pydantic import StringConstraints, field_validator
 
 
 class Credentials(Schema):
@@ -43,9 +43,15 @@ class MemberOut(Schema):
 class NoteIn(Schema):
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
     body: str = ''
-    tags: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]] = Field(
+    tags: list[Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, min_length=1, max_length=50)]] = Field(
         default=[], max_length=20
     )
+
+    @field_validator('tags')
+    @classmethod
+    def dedupe_tags(cls, tags):
+        # dict keeps first-seen order, so ['Work', 'work'] becomes ['work'].
+        return list(dict.fromkeys(tags))
 
 
 class NoteUpdate(NoteIn):

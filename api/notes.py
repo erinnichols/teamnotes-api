@@ -31,7 +31,7 @@ def list_notes(request, team_id: int, tag: str | None = Query(None), q: str | No
     get_membership(request.auth, team_id)
     notes = notes_for(request.auth).filter(team_id=team_id)
     if tag:
-        notes = notes.filter(tags__contains=[tag])
+        notes = notes.filter(tags__contains=[tag.strip().lower()])
     if q:
         notes = notes.annotate(search=SearchVector('title', 'body', config='english')).filter(
             search=SearchQuery(q, search_type='websearch')
