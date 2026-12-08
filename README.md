@@ -6,13 +6,22 @@ A REST backend for a note-taking service shared among several small teams.
 
 ## Running it
 
-> TODO: fill in once the Makefile and compose file exist.
+Requires Docker with Compose, and Make. Nothing else needs to be installed locally.
 
 ```sh
-make up      # build and start the API and Postgres
-make test    # run the test suite
-make down    # stop everything
+make up            # build and start Postgres and the API
+make superuser     # optional: create a user for the Django admin
+make logs          # follow the API logs
+make down          # stop everything
 ```
+
+The API is at http://localhost:8000/api/ and interactive Swagger docs are at http://localhost:8000/api/docs. The Django admin is at http://localhost:8000/admin/.
+
+Migrations run automatically on startup. After editing models, run `make makemigrations`. Other helpers: `make migrate` and `make shell`.
+
+The repository is mounted into the container and gunicorn runs with `--reload`, so code changes apply without a rebuild. After changing dependencies in `pyproject.toml`, run `make up` again to rebuild the image.
+
+Configuration comes from the environment (`DATABASE_URL`, `SECRET_KEY`, `DEBUG`). `docker-compose.yaml` sets development values, which are not suitable for production.
 
 ## API overview
 
@@ -111,4 +120,13 @@ sequenceDiagram
 
 ## Testing
 
-> TODO: how to run all tests and a single test.
+Tests run against a real Postgres in Docker, not SQLite, because the models use `ArrayField` and full-text search.
+
+```sh
+make test                                                   # full suite
+make test ARGS="tests/test_notes.py"                        # one file
+make test ARGS="tests/test_notes.py::test_delete_by_author" # one test
+make test ARGS="-k search"                                  # tests matching a name
+```
+
+`make test` rebuilds the image first, so it picks up dependency changes. The tests cover authentication, team membership rules, cross-team access (which must return 404), search, tag filtering, pagination, and the version conflict on update.
