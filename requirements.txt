@@ -1,0 +1,5 @@
+Django
+django-ninja
+gunicorn
+psycopg[binary]
+pytest-django
