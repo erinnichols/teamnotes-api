@@ -8,6 +8,7 @@ from ninja.errors import HttpError
 from .auth import TokenAuth
 from .models import Token
 from .schemas import Credentials, TokenOut, UserOut
+from .notes import router as notes_router
 from .teams import router as teams_router
 
 token_auth = TokenAuth()
@@ -47,3 +48,4 @@ def me(request):
 
 
 api.add_router('/teams', teams_router)
+api.add_router('', notes_router)

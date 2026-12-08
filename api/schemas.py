@@ -1,6 +1,8 @@
-from typing import Literal
+from datetime import datetime
+from typing import Annotated, Literal
 
 from ninja import Field, Schema
+from pydantic import StringConstraints
 
 
 class Credentials(Schema):
@@ -35,3 +37,27 @@ class MemberIn(Schema):
 class MemberOut(Schema):
     username: str
     role: str
+
+
+class NoteIn(Schema):
+    title: str = Field(min_length=1, max_length=200)
+    body: str = ''
+    tags: list[Annotated[str, StringConstraints(min_length=1, max_length=50)]] = []
+
+
+class NoteUpdate(NoteIn):
+    # The version the client last read; a mismatch means someone else edited first.
+    version: int
+
+
+class NoteOut(Schema):
+    id: int
+    team_id: int
+    author: str = Field(alias='author.username')
+    updated_by: str = Field(alias='updated_by.username')
+    title: str
+    body: str
+    tags: list[str]
+    version: int
+    created_at: datetime
+    updated_at: datetime
