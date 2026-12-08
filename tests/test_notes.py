@@ -116,3 +116,30 @@ def test_delete_by_team_admin(client, team):
 def test_delete_by_other_member_is_forbidden(client, team):
     note = make_note(client, team, who='erin')
     assert client.delete(f"/api/notes/{note['id']}", headers=team['sam']).status_code == 403
+
+
+def test_user_in_two_teams_sees_each_teams_notes_separately(client, team, make_user):
+    _, kim = make_user('kim')
+    data_id = post(client, '/api/teams', kim, name='Data').json()['id']
+    post(client, f'/api/teams/{data_id}/members', kim, username='erin')  # erin: admin of Platform, member of Data
+    platform_note = make_note(client, team, title='platform note')
+    data_note = post(client, f'/api/teams/{data_id}/notes', team['erin'], title='data note').json()
+
+    roles = {t['name']: t['role'] for t in client.get('/api/teams', headers=team['erin']).json()}
+    assert roles == {'Platform': 'admin', 'Data': 'member'}
+
+    def titles(team_id):
+        res = client.get(f'/api/teams/{team_id}/notes', headers=team['erin'])
+        return [n['title'] for n in res.json()['items']]
+
+    assert titles(team['id']) == ['platform note']
+    assert titles(data_id) == ['data note']
+    assert client.get(f"/api/notes/{platform_note['id']}", headers=team['erin']).status_code == 200
+    assert client.get(f"/api/notes/{data_note['id']}", headers=team['erin']).status_code == 200
+
+    # Roles are per team: erin is a plain member of Data, so they can't delete kim's note there,
+    # even though they're an admin of Platform and could delete sam's note there.
+    kims_note = post(client, f'/api/teams/{data_id}/notes', kim, title='kim note').json()
+    sams_note = make_note(client, team, who='sam', title='sam note')
+    assert client.delete(f"/api/notes/{kims_note['id']}", headers=team['erin']).status_code == 403
+    assert client.delete(f"/api/notes/{sams_note['id']}", headers=team['erin']).status_code == 204
