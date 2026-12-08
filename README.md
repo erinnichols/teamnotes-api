@@ -171,7 +171,7 @@ The prompt leaves several things open, so these are the readings I chose.
 - **Auth: gaps.** No expiry or rotation, no logout endpoint, and `/register` is open to anyone.
 - **Search: Postgres full-text via `SearchVector`.** It's a good reason to use Postgres, and it handles stemming and `websearch` syntax. I compute it at query time instead of storing a column, to avoid keeping it in sync. The tradeoff is no ranking and no index yet.
 - **Tags: `ArrayField` with a GIN index.** Simple, no join, and indexed for containment filters. I rejected a separate `Tag` model, which would be needed for per-tag metadata or renaming a tag everywhere.
-- **Tags: normalized on write.** Tags are stripped, lowercased and deduplicated, so `Work` and `work` are one tag. The `?tag=` filter is lowercased the same way. Notes saved before this was added aren't migrated.
+- **Tags: normalized on write.** Tags are stripped, lowercased and deduplicated, so `Work` and `work` are one tag. The `?tag=` filter is lowercased the same way.
 - **Pagination:** limit/offset via Ninja. This is fine at this scale; cursor pagination would be better for large or fast-changing lists.
 
 ## What I'd change or add with more time
@@ -194,3 +194,7 @@ make test ARGS="-k search"                                  # tests matching a n
 ```
 
 `make test` rebuilds the image first, so it picks up dependency changes. The tests cover authentication, team membership rules, cross-team access (which must return 404), search, tag filtering, pagination, and the version conflict on update.
+
+## How I used AI
+
+I used Claude Code to help write code and tests and to review the project before submitting. I made the scope and design decisions myself. [`CLAUDE.md`](CLAUDE.md) is the guidance I gave it: how to run things, the architecture, and rules such as routing every note query through `notes_for`.
