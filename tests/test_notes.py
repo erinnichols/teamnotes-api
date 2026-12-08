@@ -143,3 +143,10 @@ def test_user_in_two_teams_sees_each_teams_notes_separately(client, team, make_u
     sams_note = make_note(client, team, who='sam', title='sam note')
     assert client.delete(f"/api/notes/{kims_note['id']}", headers=team['erin']).status_code == 403
     assert client.delete(f"/api/notes/{sams_note['id']}", headers=team['erin']).status_code == 204
+
+
+@pytest.mark.parametrize('version', [0, -1])
+def test_update_rejects_non_positive_version(client, team, version):
+    note = make_note(client, team)
+    res = put(client, f"/api/notes/{note['id']}", team['erin'], title='x', version=version)
+    assert res.status_code == 422

@@ -47,7 +47,7 @@ class NoteIn(Schema):
 
 class NoteUpdate(NoteIn):
     # The version the client last read; a mismatch means someone else edited first.
-    version: int
+    version: int = Field(ge=1)
 
 
 class NoteOut(Schema):
