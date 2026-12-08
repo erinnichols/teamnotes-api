@@ -97,6 +97,17 @@ def test_tags_are_stripped_and_blank_tags_rejected(client, team):
     assert [n['id'] for n in res.json()['items']] == [note['id']]
 
 
+def test_list_rejects_limit_over_max(client, team):
+    res = client.get(f"/api/teams/{team['id']}/notes?limit=101", headers=team['erin'])
+    assert res.status_code == 422
+
+
+def test_create_rejects_too_many_tags(client, team):
+    url = f"/api/teams/{team['id']}/notes"
+    assert post(client, url, team['erin'], title='t', tags=[f't{i}' for i in range(20)]).status_code == 201
+    assert post(client, url, team['erin'], title='t', tags=[f't{i}' for i in range(21)]).status_code == 422
+
+
 def test_update_bumps_version_and_records_editor(client, team):
     note = make_note(client, team, title='old')
     res = put(client, f"/api/notes/{note['id']}", team['sam'], title='new', body='b', tags=['x'], version=1)

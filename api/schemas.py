@@ -43,7 +43,9 @@ class MemberOut(Schema):
 class NoteIn(Schema):
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
     body: str = ''
-    tags: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]] = []
+    tags: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]] = Field(
+        default=[], max_length=20
+    )
 
 
 class NoteUpdate(NoteIn):

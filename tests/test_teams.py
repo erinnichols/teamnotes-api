@@ -88,5 +88,26 @@ def test_non_member_gets_404_not_403(client, make_user):
     assert res.status_code == 404
 
 
+def test_member_lists_team_members_with_roles(client, make_user):
+    _, erin = make_user('erin')
+    _, sam = make_user('sam')
+    team_id = post(client, '/api/teams', erin, name='Platform').json()['id']
+    post(client, f'/api/teams/{team_id}/members', erin, username='sam')
+
+    res = client.get(f'/api/teams/{team_id}/members', headers=sam)
+    assert res.status_code == 200
+    assert res.json() == [
+        {'username': 'erin', 'role': 'admin'},
+        {'username': 'sam', 'role': 'member'},
+    ]
+
+
+def test_non_member_cannot_list_members(client, make_user):
+    _, erin = make_user('erin')
+    _, outsider = make_user('outsider')
+    team_id = post(client, '/api/teams', erin, name='Platform').json()['id']
+    assert client.get(f'/api/teams/{team_id}/members', headers=outsider).status_code == 404
+
+
 def test_teams_require_auth(client):
     assert client.get('/api/teams').status_code == 401

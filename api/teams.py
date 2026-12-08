@@ -5,7 +5,7 @@ from ninja import Router, Status
 from ninja.errors import HttpError
 
 from .models import Membership, Team
-from .permissions import require_team_admin
+from .permissions import get_membership, require_team_admin
 from .schemas import MemberIn, MemberOut, TeamIn, TeamOut
 
 router = Router(tags=['teams'])
@@ -33,6 +33,16 @@ def create_team(request, payload: TeamIn):
 def list_teams(request):
     memberships = Membership.objects.filter(user=request.auth).select_related('team')
     return [_team_out(m) for m in memberships.order_by('team__name')]
+
+
+@router.get('/{team_id}/members', response=list[MemberOut])
+def list_members(request, team_id: int):
+    get_membership(request.auth, team_id)
+    memberships = Membership.objects.filter(team_id=team_id).select_related('user')
+    return [
+        {'username': m.user.username, 'role': m.role}
+        for m in memberships.order_by('user__username')
+    ]
 
 
 @router.post('/{team_id}/members', response={201: MemberOut})

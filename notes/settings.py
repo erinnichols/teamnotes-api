@@ -125,6 +125,10 @@ STATIC_URL = 'static/'
 STATIC_ROOT = os.environ.get('STATIC_ROOT', BASE_DIR / 'staticfiles')
 
 
+# django-ninja: reject ?limit= above this (422). The default page size is also 100.
+NINJA_PAGINATION_MAX_LIMIT = 100
+
+
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 

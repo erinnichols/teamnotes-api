@@ -34,6 +34,7 @@ All routes are under `/api`. Everything except `/register` and `/login` needs `A
 | GET | `/me` | The current user |
 | POST | `/teams` | Create a team (creator becomes admin) |
 | GET | `/teams` | Teams you belong to, with your role |
+| GET | `/teams/{id}/members` | Members of a team you belong to, with roles |
 | POST | `/teams/{id}/members` | Add a user by username (team admins only) |
 | POST | `/teams/{id}/notes` | Create a note |
 | GET | `/teams/{id}/notes` | List notes. Query: `tag`, `q`, `limit`, `offset` |
@@ -150,6 +151,7 @@ The prompt leaves several things open, so these are the readings I chose.
 - **Isolated teams:** each note belongs to a single team, and a user can only view, create, or edit notes in teams they belong to.
 - **Models:** `Team`, `Membership(user, team, role)`, and notes owned by a team with `author` and `updated_by`. I considered notes owned by users with per-note sharing (more flexible, but more complex to build), and a flat list with no teams.
 - **One chokepoint:** every note query goes through `notes_for(user)` / `get_note`, so a new endpoint can't forget the filter. The alternative, filtering in each view, makes it easy to miss one.
+- **Users with notes can't be deleted:** a note's `author` and `updated_by` use `on_delete=PROTECT`. Deleting a user who wrote or last edited a note fails, instead of deleting the team's notes with them (`CASCADE`) or leaving notes with no author (`SET_NULL`). To remove someone, set `is_active=False`; token auth already rejects inactive users.
 - **404, not 403:** a non-member can't tell whether a note or team exists. I only return 403 to members who lack a role.
 - **Tests:** cross-team access is tested on every note route.
 - **Tradeoff:** roles are limited to `member` or `admin`, and any member can edit any team note. I kept integer IDs rather than UUIDs, because the team-scoped queries are the real protection against data leakage (see "What I'd change").
