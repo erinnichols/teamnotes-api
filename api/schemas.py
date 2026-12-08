@@ -20,7 +20,8 @@ class UserOut(Schema):
 
 
 class TeamIn(Schema):
-    name: str = Field(min_length=1, max_length=100)
+    # Stripped first, so whitespace-only names fail min_length and ' Platform' can't duplicate 'Platform'.
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 
 
 class TeamOut(Schema):
@@ -40,9 +41,9 @@ class MemberOut(Schema):
 
 
 class NoteIn(Schema):
-    title: str = Field(min_length=1, max_length=200)
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
     body: str = ''
-    tags: list[Annotated[str, StringConstraints(min_length=1, max_length=50)]] = []
+    tags: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]] = []
 
 
 class NoteUpdate(NoteIn):

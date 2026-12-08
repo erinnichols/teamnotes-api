@@ -30,6 +30,12 @@ def test_register_rejects_weak_password(client):
     assert res.status_code == 400
 
 
+@pytest.mark.parametrize('username', ['', 'x' * 151, 'has space', 'semi;colon'])
+def test_register_rejects_invalid_username(client, username):
+    res = post(client, '/api/register', username=username, password=PASSWORD)
+    assert res.status_code == 400
+
+
 def test_login_returns_same_token_as_register(client):
     registered = post(client, '/api/register', username='erin', password=PASSWORD).json()
     res = post(client, '/api/login', username='erin', password=PASSWORD)

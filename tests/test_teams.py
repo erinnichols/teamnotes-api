@@ -22,6 +22,17 @@ def test_create_team_duplicate_name_conflicts(client, make_user):
     assert post(client, '/api/teams', headers, name='Platform').status_code == 409
 
 
+def test_create_team_rejects_blank_name(client, make_user):
+    _, headers = make_user('erin')
+    assert post(client, '/api/teams', headers, name='   ').status_code == 422
+
+
+def test_create_team_strips_name(client, make_user):
+    _, headers = make_user('erin')
+    assert post(client, '/api/teams', headers, name='  Platform ').json()['name'] == 'Platform'
+    assert post(client, '/api/teams', headers, name='Platform').status_code == 409
+
+
 def test_list_teams_only_shows_own(client, make_user):
     _, erin = make_user('erin')
     _, sam = make_user('sam')

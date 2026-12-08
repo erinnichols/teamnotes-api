@@ -82,6 +82,21 @@ def test_list_paginates(client, team):
     assert len(res['items']) == 2
 
 
+def test_blank_title_is_rejected_on_create_and_update(client, team):
+    assert post(client, f"/api/teams/{team['id']}/notes", team['erin'], title='   ').status_code == 422
+    note = make_note(client, team)
+    assert put(client, f"/api/notes/{note['id']}", team['erin'], title='\t\n', version=1).status_code == 422
+
+
+def test_tags_are_stripped_and_blank_tags_rejected(client, team):
+    url = f"/api/teams/{team['id']}/notes"
+    assert post(client, url, team['erin'], title='t', tags=['ok', '  ']).status_code == 422
+    note = make_note(client, team, tags=[' meeting '])
+    assert note['tags'] == ['meeting']
+    res = client.get(f'{url}?tag=meeting', headers=team['erin'])
+    assert [n['id'] for n in res.json()['items']] == [note['id']]
+
+
 def test_update_bumps_version_and_records_editor(client, team):
     note = make_note(client, team, title='old')
     res = put(client, f"/api/notes/{note['id']}", team['sam'], title='new', body='b', tags=['x'], version=1)

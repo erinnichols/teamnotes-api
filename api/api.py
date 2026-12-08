@@ -18,8 +18,10 @@ User = get_user_model()
 
 @api.post('/register', response={201: TokenOut}, auth=None, tags=['auth'])
 def register(request, payload: Credentials):
-    user = User(username=payload.username)
+    user = User(username=User.normalize_username(payload.username))
     try:
+        # The model field's own checks: not blank, max length, allowed characters.
+        User._meta.get_field('username').clean(user.username, user)
         validate_password(payload.password, user)
     except ValidationError as e:
         raise HttpError(400, ' '.join(e.messages))
